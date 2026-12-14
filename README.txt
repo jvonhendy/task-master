@@ -1,4 +1,4 @@
-Task Master PWA
+Docket PWA
 
 Put these files online (GitHub Pages)
 1. Create a new public repository on github.com.
@@ -11,5 +11,5 @@ Install
 - iPhone or iPad: open in Safari, Share > Add to Home Screen.
 
 Move your data
-In the current Task Master: Settings, download a backup.
+In the current Docket: Settings, download a backup.
 In the installed app: Settings, restore that file.
