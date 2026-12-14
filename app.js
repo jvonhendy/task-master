@@ -5,7 +5,7 @@ function render(){
   const tv=TV&&task(TV);if(TV&&!tv)TV='';
   if(!tv)FM=false;
   $('#nav').style.display=tv?'none':'';
-  $('#main').innerHTML=fileBanner()+tv?(FM?vFocus(tv):vTaskDetail(tv)):TABS.find(t=>t[0]==tab)[2]();
+  $('#main').innerHTML=fileBanner()+(tv?(FM?vFocus(tv):vTaskDetail(tv)):TABS.find(t=>t[0]==tab)[2]());
   document.body.style.overflow=FM?'hidden':'';
   tbar();status();
 }

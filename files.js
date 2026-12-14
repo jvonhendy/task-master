@@ -57,7 +57,7 @@ Object.assign(A,{
 });
 function fileBanner(){return FS.h&&FS.msg?`<div class="card">${esc(FS.msg)} <button data-a="frecon">Reconnect</button></div>`:''}
 function vStorage(){
-  return '<h2>Data storage</h2>'+(!canFile?'<div class="meta">Saving to a file needs Chrome or Edge on a computer. Data stays in this browser.</div>':
+  return '<h2>Data storage</h2>'+(!canFile?'<div class="meta">Saving to a file is not supported in this browser. Data stays in this browser.</div>':
   `<div class="meta" style="margin-bottom:8px">${FS.h?'Saving to <b>'+esc(FS.h.name)+'</b>, with a working copy in this browser.':'Saving in this browser only.'}</div>
   <div class="bar"><button data-a="fnew">Save to a new file…</button><button data-a="fopen">Open a data file…</button>${FS.h?'<button data-a="fstop">Stop using file</button>':''}</div>`);
 }
