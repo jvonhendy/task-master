@@ -217,10 +217,14 @@ function vSettings(){
     <div class="row"><input id="ns_${c.id}" placeholder="New subcategory"><button data-a="addsub" data-id="${c.id}">Add</button></div></div></div>`).join('')+
   `<div class="row"><input id="newcat" placeholder="New category"><button data-a="addcat" class="pri">Add category</button></div>`)+
   `<h2>Clock in / out</h2><label class="cc"><input type="checkbox" data-ch="anim" ${S.opt&&S.opt.anim===false?'':'checked'}> Play time clock animations</label><div class="meta" style="margin-bottom:8px">Turn off to clock in and out instantly. The end-of-day receipt still appears when you clock out.</div>
+  <h2>Sign-off text</h2><div class="meta" style="margin-bottom:8px">One is picked at random for the bottom of each time receipt.</div>
+  ${signList().map((x,i)=>`<div class="row"><input data-ch="sign" data-id="${i}" value="${esc(x)}"><button class="x" data-a="delsign" data-id="${i}" title="Delete">✕</button></div>`).join('')}
+  <div class="row"><input id="newsign" placeholder="New sign-off"><button data-a="addsign" class="pri">Add</button></div>
+  <div class="bar"><button data-a="signreset">Restore the default list</button></div>
   ${vStorage()}
   <h2>Backup</h2><div class="bar"><button data-a="backup">Download backup (JSON)</button>
   <label>Restore: <input type="file" accept=".json" data-ch="restore"></label></div>
-  <div class="meta" id="sst"></div><div class="meta">Download a backup now and then.</div>`;
+  <div class="meta" id="sst"></div><div class="meta">Download a backup now and then.</div><div class="meta">Docket build ${BUILD}</div>`;
 }
 
 /* ---------- export ---------- */

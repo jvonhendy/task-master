@@ -65,6 +65,21 @@ function shiftForm(id){
     },
     ()=>{const x=$('#shdel');if(x)x.onclick=()=>del('Delete this shift? Your time entries are not affected.',()=>{S.shifts=S.shifts.filter(y=>y.id!=id)})});
 }
+/* sign-off text */
+const SIGNOFFS=["Another day, another docket.","Your timesheet thanks you. Your couch misses you.","Go forth and do absolutely nothing.","Time well spent. Mostly.","Please retain this receipt for your therapist.","No refunds on hours already worked.","The tasks will still be here tomorrow. Sadly.","Clocked out. Mentally, much earlier.","Your effort has been logged. Applause pending.","Thank you for shopping at Your Own Productivity."];
+const signList=()=>Array.isArray(S.opt&&S.opt.signoffs)?S.opt.signoffs:SIGNOFFS;
+/* what happened during a shift */
+function shiftStats(s,rows){
+  const a=+new Date(s.start),b=+new Date(s.end||Date.now()),inW=iso=>{const t=+new Date(iso);return iso&&t>=a&&t<=b};
+  const day=ymd(new Date(s.start)),firstOfDay=allShifts().filter(x=>ymd(new Date(x.start))==day).map(x=>x.start).sort()[0]==s.start;
+  const done=[],added=[];
+  S.tasks.forEach(t=>{
+    const n=(t.histTs||[]).filter(inW).length+(t.status=='done'&&inW(t.completedTs)?1:0);
+    for(let i=0;i<n;i++)done.push(t.title);
+    if(t.createdTs?inW(t.createdTs):(firstOfDay&&t.created==day))added.push(t.title);
+  });
+  return {done,added,worked:rows.filter(r=>r.t).length};
+}
 /* overlay (animation + receipt) */
 let OVT=0;
 function ovClose(){clearTimeout(OVT);const o=$('#ov');if(o)o.remove()}
@@ -96,15 +111,18 @@ function showReceipt(id){
   const s=S.shifts.find(x=>x.id==id);if(!s)return;
   const rows=shiftTasks(s),c=shiftMins(s),tm=rows.reduce((a,r)=>a+r.m,0),u=utilOf(c,tm),fill=Math.round(u/5);
   const L=(a,b)=>`<div class="rl"><span>${a}</span><span>${b}</span></div>`;
+  const st=shiftStats(s,rows),names=l=>l.map(x=>`<div class="rn">- ${esc(x)}</div>`).join('');
+  const so=signList(),sign=so.length?so[Math.floor(Math.random()*so.length)]:'';
   const o=ovShow(`<div class="rcw"><div class="rcs"></div><div class="rc${animOn()?' print':''}">
     <div class="rch">* DOCKET *<br>TIME RECEIPT</div><div class="rcd">${ymd(new Date(s.start))}</div><hr>
     ${L('CLOCK IN',hm(s.start))+L('CLOCK OUT',hm(s.end))}<hr>
+    ${L('COMPLETED',st.done.length)+names(st.done)+L('WORKED',st.worked)+L('ADDED',st.added.length)+names(st.added)}<hr>
     <div class="rcd">TASKS WORKED</div>
     ${rows.length?rows.map(r=>L(esc(r.t?r.t.title:'(deleted task)'),dur(r.m))).join(''):'<div class="rcd">NO TASKS TIMED</div>'}<hr>
     ${L('TASK TIME',dur(tm))+L('CLOCKED IN',dur(c))+L('UNTRACKED',dur(Math.max(0,c-tm)))}<hr>
     <div class="rl big"><span>UTILIZATION</span><span>${u}%</span></div>
-    <div class="rcb">${Array.from({length:20},(_,i)=>`<i${i<fill?' class="f"':''}></i>`).join('')}</div><hr>
-    <div class="rcd">THANK YOU!<br>SEE YOU NEXT SHIFT</div></div><button class="pri" id="rcx">Close</button></div>`);
+    <div class="rcb">${Array.from({length:20},(_,i)=>`<i${i<fill?' class="f"':''}></i>`).join('')}</div>${sign?`<hr>
+    <div class="rcd">${esc(sign)}</div>`:''}</div><button class="pri" id="rcx">Close</button></div>`);
   const r=o.querySelector('.rc'),skip=()=>r.classList.add('skip');
   r.addEventListener('animationend',skip);
   o.querySelector('#rcx').onclick=ovClose;

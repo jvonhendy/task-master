@@ -23,6 +23,9 @@ const A={
   delproj(id){del('Delete this project? Its tasks stay but lose the project.',()=>{S.projects=S.projects.filter(p=>p.id!=id);S.tasks.forEach(t=>{if(t.projectId==id)t.projectId=''})})},
   newfolder(){folderForm()}, editfolder(id){folderForm(id)},
   delfolder(id){del('Delete this folder? Its projects become unfiled.',()=>{S.folders=S.folders.filter(f=>f.id!=id);S.projects.forEach(p=>{if(p.folderId==id)p.folderId=''})})},
+  addsign(){const v=$('#newsign').value.trim();if(!v)return;S.opt=S.opt||{};S.opt.signoffs=[...signList(),v]},
+  delsign(id){S.opt=S.opt||{};S.opt.signoffs=signList().filter((_,i)=>i!=+id)},
+  signreset(){if(S.opt)delete S.opt.signoffs},
   togcats(){S.opt=S.opt||{};S.opt.catsHide=!S.opt.catsHide},
   togcat(id){S.opt=S.opt||{};const m=S.opt.catShut=S.opt.catShut||{};m[id]=!m[id]},
   addcat(){const v=$('#newcat').value.trim();if(v)S.cats.push({id:uid(),name:v,subs:[]})},
@@ -56,6 +59,7 @@ document.addEventListener('change',e=>{
   else if(d.t){TF[d.t]=el.value;if(d.t=='cat')TF.sub='';render()}
   else if(d.p){setProp(d.id,d.p,el)}
   else if(d.ch=='anim'){S.opt=S.opt||{};S.opt.anim=el.checked;save()}
+  else if(d.ch=='sign'){const l=[...signList()],v=el.value.trim();if(v)l[+d.id]=v;else l.splice(+d.id,1);S.opt=S.opt||{};S.opt.signoffs=l;save();render()}
   else if(d.ch=='tnotes'){const t=task(d.id);if(t){t.notes=el.value;save()}}
   else if(d.ch=='enote'){const en=S.entries.find(x=>x.id==d.id);if(en){en.note=el.value.trim();save()}}
   else if(d.ch=='cname'){cat(d.id).name=el.value.trim()||cat(d.id).name;save()}

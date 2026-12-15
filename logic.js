@@ -14,14 +14,14 @@ const folder=id=>S.folders.find(f=>f.id==id);
 const STATUSES=[['backlog','Backlog'],['active','Active'],['hold','On Hold'],['done','Done']],SL={backlog:'Backlog',active:'Active',hold:'On Hold',done:'Done'};
 const stOf=t=>(t.status=='done'||(t.waitUntil&&t.waitUntil>today()))?'done':(t.status||(t.done?'done':t.backlog?'backlog':'active'));
 const recOn=t=>!!(t.rec&&t.rec.type&&t.rec.type!='none');
-function undoWait(t){if(t.waitUntil&&t.waitUntil>today()){t.due=t.prevDue||'';t.waitUntil='';t.prevDue='';t.lastDone='';(t.hist||[]).pop();return true}return false}
+function undoWait(t){if(t.waitUntil&&t.waitUntil>today()){t.due=t.prevDue||'';t.waitUntil='';t.prevDue='';t.lastDone='';(t.hist||[]).pop();(t.histTs||[]).pop();return true}return false}
 function setStatus(t,st){
   if(st=='done'){
     if(stOf(t)=='done')return;
     if(recOn(t)){
       let nx=addInterval(t.due||t.created||today(),t.rec.type,t.rec.n);
       while(nx<=today())nx=addInterval(nx,t.rec.type,t.rec.n);
-      (t.hist=t.hist||[]).push(today());t.prevDue=t.due||'';t.due=nx;t.waitUntil=nx;t.lastDone=today();
+      (t.hist=t.hist||[]).push(today());(t.histTs=t.histTs||[]).push(new Date().toISOString());t.prevDue=t.due||'';t.due=nx;t.waitUntil=nx;t.lastDone=today();
     }else{
       t.prevStatus=t.status&&t.status!='done'?t.status:'active';
       t.status='done';t.completedAt=t.completedAt||today();t.completedTs=t.completedTs||new Date().toISOString();

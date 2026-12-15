@@ -48,7 +48,7 @@ function taskForm(id,pre){
     fld('Every (number)',`<input id="f_rn" type="number" min="1" value="${r.n||1}">`)+`</div>`+`<div class="cks"><label class="cc"><input type="checkbox" id="f_bl" ${t.billable?'checked':''}> Billable</label></div>`,
     ()=>{
       const title=$('#f_title').value.trim();if(!title){$('#f_title').style.borderColor='var(--rd)';return false}
-      const o=id?t:{id:uid(),status:'active',created:today()};
+      const o=id?t:{id:uid(),status:'active',created:today(),createdTs:new Date().toISOString()};
       Object.assign(o,{title,projectId:$('#f_pr').value,catId:$('#f_cat').value,subId:$('#f_sub').value,due:$('#f_due').value,priority:$('#f_pri').value,billable:$('#f_bl').checked,
         rec:{type:$('#f_rt').value,n:Math.max(1,+$('#f_rn').value||1)}});
       if(o.rec.type=='none'){o.waitUntil='';o.prevDue=''}
