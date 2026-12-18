@@ -26,6 +26,8 @@ const A={
   addsign(){const v=$('#newsign').value.trim();if(!v)return;S.opt=S.opt||{};S.opt.signoffs=[...signList(),v]},
   delsign(id){S.opt=S.opt||{};S.opt.signoffs=signList().filter((_,i)=>i!=+id)},
   signreset(){if(S.opt)delete S.opt.signoffs},
+  togtf(){S.opt=S.opt||{};S.opt.tfHide=!S.opt.tfHide},
+  tftoday(){TF={from:today(),to:today(),pr:'',cat:'',sub:'',task:'',q:'',bill:''}},
   togcats(){S.opt=S.opt||{};S.opt.catsHide=!S.opt.catsHide},
   togcat(id){S.opt=S.opt||{};const m=S.opt.catShut=S.opt.catShut||{};m[id]=!m[id]},
   addcat(){const v=$('#newcat').value.trim();if(v)S.cats.push({id:uid(),name:v,subs:[]})},

@@ -66,13 +66,14 @@ function vTime(){
   const td=today(),wk=monday(new Date()),mo=td.slice(0,7);
   const sum=f=>S.entries.filter(f).reduce((a,e)=>a+e.mins,0);
   const fe=tFilt(),fm=fe.reduce((a,e)=>a+e.mins,0),fb=fe.filter(e=>(task(e.taskId)||{}).billable).reduce((a,e)=>a+e.mins,0),on=Object.values(TF).some(v=>v);
-  const es=[...fe].sort((a,b)=>(b.start||b.date).localeCompare(a.start||a.date)).slice(0,200);
+  const es=[...fe].sort((a,b)=>(b.start||b.date).localeCompare(a.start||a.date)).slice(0,200).reverse();
+  const tfOpen=!(S.opt&&S.opt.tfHide),nAct=Object.values(TF).filter(v=>v).length,range=TF.from||TF.to?(TF.from==TF.to?(TF.from==td?'today':TF.from):(TF.from||'…')+' to '+(TF.to||'…')):'all dates';
   const subs=((cat(TF.cat)||{}).subs)||[];
   return `<div class="stats"><div><b>${dur(sum(e=>e.date==td))}</b><span>Today</span></div>
     <div><b>${dur(sum(e=>e.date>=wk))}</b><span>This week</span></div>
     <div><b>${dur(sum(e=>e.date.slice(0,7)==mo))}</b><span>This month</span></div>
     <div><b>${dur(fm)}</b><span>${on?'Matching filters':'All time'} (${fe.length} entries)</span></div><div><b>${dur(fb)}</b><span>Billable${on?' (filtered)':''}</span></div></div>
-    <div class="card"><div class="two">`+
+    <div class="card"><button class="tg" data-a="togtf" aria-expanded="${tfOpen}">${tfOpen?'▾':'▸'} Filters</button>${tfOpen?'':`<span class="meta"> · ${range}${nAct>(TF.from||TF.to?(TF.from&&TF.to?2:1):0)?', plus other filters':''}</span>`}`+(tfOpen?`<div class="two">`+
     fld('From',`<input type="date" data-t="from" value="${esc(TF.from)}">`)+
     fld('To',`<input type="date" data-t="to" value="${esc(TF.to)}">`)+
     fld('Project',`<select data-t="pr">${opt('','All projects',!TF.pr)+opt('none','No project',TF.pr=='none')+S.projects.map(p=>opt(p.id,p.name,p.id==TF.pr)).join('')}</select>`)+
@@ -80,11 +81,11 @@ function vTime(){
     fld('Category',`<select data-t="cat">${opt('','All categories',!TF.cat)+S.cats.map(c=>opt(c.id,c.name,c.id==TF.cat)).join('')}</select>`)+
     fld('Subcategory',`<select data-t="sub"${TF.cat?'':' disabled'}>${opt('','All',!TF.sub)+subs.map(x=>opt(x.id,x.name,x.id==TF.sub)).join('')}</select>`)+
     fld('Billable',`<select data-t="bill">${opt('','All',!TF.bill)+opt('y','Billable',TF.bill=='y')+opt('n','Non-billable',TF.bill=='n')}</select>`)+`</div>`+fld('Search task or note',`<input data-t="q" value="${esc(TF.q)}">`)+
-    `<div class="acts"><button data-a="clrtf"${on?'':' disabled'}>Clear filters</button></div></div>
+    `<div class="acts"><button data-a="tftoday">Today</button><button data-a="clrtf"${on?'':' disabled'}>Clear filters</button></div>`:'')+`</div>
     <div class="bar"><button class="pri" data-a="newtime">+ Add time</button>${fe.length>200?`<span class="meta">Showing the latest 200 of ${fe.length}</span>`:''}</div>`+
   (es.length?`<div class="scroll"><table><tr><th>Date</th><th>Time</th><th>Task</th><th>Project</th><th>Category</th><th>Billable</th><th>Duration</th><th>Note</th><th></th></tr>`+
     es.map(e=>{const t=task(e.taskId),p=t&&proj(t.projectId),c=t&&cat(t.catId),sc=t&&sub(t.catId,t.subId);
-      return `<tr><td>${e.date}</td><td>${e.start?hm(e.start)+'–'+hm(e.end):'manual'}</td><td>${esc(t?t.title:'(deleted task)')}</td><td>${esc(p?p.name:'')}</td><td>${esc(c?c.name+(sc?' / '+sc.name:''):'')}</td><td>${t&&t.billable?'Yes':''}</td><td class="num">${dur(e.mins)}</td><td>${esc(e.note)}</td><td><button class="x" data-a="delentry" data-id="${e.id}" title="Delete">✕</button></td></tr>`}).join('')+`</table></div>`
+      return `<tr><td>${e.date}</td><td>${e.start?hm(e.start)+'–'+hm(e.end):'manual'}</td><td>${t?`<button class="lnk" data-a="viewtask" data-id="${t.id}">${esc(t.title)}</button>`:'(deleted task)'}</td><td>${esc(p?p.name:'')}</td><td>${esc(c?c.name+(sc?' / '+sc.name:''):'')}</td><td>${t&&t.billable?'Yes':''}</td><td class="num">${dur(e.mins)}</td><td>${esc(e.note)}</td><td><button class="x" data-a="delentry" data-id="${e.id}" title="Delete">✕</button></td></tr>`}).join('')+`</table></div>`
    :`<div class="empty">${on?'No entries match these filters.':'No time logged yet. Start a timer on a task or add time manually.'}</div>`);
 }
 

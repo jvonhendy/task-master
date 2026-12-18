@@ -1,4 +1,4 @@
-const TABS=[['tasks','Tasks',vTasks],['time','Time',vTime],['insights','Insights',vInsights],['projects','Projects',vProjects],['export','Export',vExport],['settings','Settings',vSettings]];
+const TABS=[['tasks','Tasks',vTasks],['time','Ledger',vTime],['insights','Insights',vInsights],['projects','Projects',vProjects],['export','Export',vExport],['settings','Settings',vSettings]];
 function render(){
   fixCreated();fixStatus();
   $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab==k?'on':''}">${l}</button>`).join('');
@@ -9,4 +9,5 @@ function render(){
   document.body.style.overflow=FM?'hidden':'';
   tbar();status();
 }
+TF.from=TF.to=today();
 render();initDb();initFile();
