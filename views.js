@@ -6,7 +6,13 @@ function inSel(t){
   if(F.fo)return !!p&&p.folderId==F.fo;
   return !!t;
 }
-let CF={};
+let CF={},PS=false;
+function scopeName(){
+  if(F.pr=='none')return 'No project';
+  if(F.pr){const p=proj(F.pr);return p?p.name:'All projects'}
+  if(F.fo){const f=folder(F.fo);return f?f.name:'All projects'}
+  return 'All projects';
+}
 function tSide(){
   const live=S.projects.filter(p=>!p.archived),cnt=p=>S.tasks.filter(t=>t.projectId==p.id&&stOf(t)!='done').length;
   const show=p=>!F.hide||cnt(p)>0||F.pr==p.id;
@@ -16,9 +22,9 @@ function tSide(){
     if(F.hide&&!vis.length&&F.fo!=f.id)return '';
     return `<div class="fh ${F.fo==f.id&&!F.pr?'on':''}"><button class="chev" data-a="fcol" data-id="${f.id}" title="${CF[f.id]?'Expand':'Collapse'}">${CF[f.id]?'▸':'▾'}</button><button class="fn" data-a="ffo" data-id="${f.id}">${esc(f.name)}</button><span class="cn">${n}</span></div><div class="fp ${CF[f.id]?'cl':''}">${vis.map(pb).join('')||'<small class="mu">No projects</small>'}</div>`}).join('');
   const lone=live.filter(p=>!folder(p.folderId)&&show(p)).map(pb).join('');
-  return `<div class="side"><label class="hid"><input type="checkbox" data-a="fhide" ${F.hide?'checked':''}> Hide empty</label><button data-a="fpr" data-id="" class="${!F.pr&&!F.fo?'on':''}">All projects</button>${fs}${lone}<button data-a="fpr" data-id="none" class="${F.pr=='none'?'on':''}">No project</button></div>`;
+  return `<div class="side${PS?' sheet':''}"><div class="sh"><b>Projects</b><button data-a="psheet">Done</button></div><label class="hid"><input type="checkbox" data-a="fhide" ${F.hide?'checked':''}> Hide empty</label><button data-a="fpr" data-id="" class="${!F.pr&&!F.fo?'on':''}">All projects</button>${fs}${lone}<button data-a="fpr" data-id="none" class="${F.pr=='none'?'on':''}">No project</button></div>`;
 }
-function tToday(){
+function tPanel(){
   const td=today(),mod=d=>d.getHours()*60+d.getMinutes();
   const es=S.entries.filter(e=>e.date==td&&inSel(task(e.taskId)));
   const run=S.timer&&ymd(new Date(S.timer.start))==td&&inSel(task(S.timer.taskId))?S.timer:null;
@@ -31,14 +37,14 @@ function tToday(){
   const lo=Math.min(480,...segs.map(g=>Math.floor(g.a/60)*60)),hi=Math.max(1080,...segs.map(g=>Math.ceil((g.b||g.a+1)/60)*60)),sp=hi-lo,step=Math.ceil(sp/60/5);
   const ticks=[];for(let h=lo/60;h<=hi/60;h+=step)ticks.push(h);
   const hl=h=>(h%12||12)+(h<12||h==24?'am':'pm');
-  const st=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`;
-  return `<div class="stats">${st(dur(tot),'Today')+st(dur(bill),'Billable today')+st(dur(wm),'This week')+st(open,'Active tasks')}</div>
-  <div class="tl">${segs.map(g=>`<i class="${g.c||(g.t.billable?'':'nb')}" title="${esc(g.t.title)} ${pad(Math.floor(g.a/60))}:${pad(g.a%60)}–${pad(Math.floor(g.b/60))}:${pad(g.b%60)}" style="left:${(g.a-lo)/sp*100}%;width:${Math.max(.4,(g.b-g.a)/sp*100)}%"></i>`).join('')}</div>
-  <div class="ax">${ticks.map(h=>`<span style="left:${(h*60-lo)/sp*100}%">${hl(h)}</span>`).join('')}</div>`;
+  const pc=x=>(x-lo)/sp*100,st=(n,l)=>`<div><b>${n}</b><span>${l}</span></div>`;
+  return `<div class="pn"><div class="pst">${st(dur(tot),'Today')+st(dur(bill),'Billable today')+st(dur(wm),'This week')+st(open,'Active tasks')}</div>
+  <div class="vt"><div class="vh"><b>Timeline</b><span class="meta">dark = billable · grey = non-billable</span></div><div class="vtl">${ticks.map(h=>`<em style="--a:${pc(h*60)}%">${hl(h)}</em>`).join('')}${segs.map(g=>`<i class="${g.c||(g.t.billable?'':'nb')}" title="${esc(g.t.title)} ${pad(Math.floor(g.a/60))}:${pad(g.a%60)}–${pad(Math.floor(g.b/60))}:${pad(g.b%60)}" style="--a:${pc(g.a)}%;--s:${Math.max(.4,(g.b-g.a)/sp*100)}%"></i>`).join('')}</div></div></div>`;
 }
 function vTasks(){
   const ts=S.tasks.filter(inSel).filter(t=>F.st=='all'||(F.st=='notdone'?stOf(t)!='done':stOf(t)==F.st)).filter(t=>!F.pri||t.priority==F.pri).sort(byPri);
   const td=today(),npr=F.pr&&F.pr!='none'?F.pr:'';
+  const gk=t=>stOf(t)=='done'?3:t.due&&t.due<td?0:t.due==td?1:2,GL=['Overdue','Due today','Later & no date','Done'];
   const tile=t=>{
     const run=S.timer&&S.timer.taskId==t.id,p=proj(t.projectId),fo=p&&folder(p.folderId),c=cat(t.catId),s=sub(t.catId,t.subId),m=taskMins(t.id);
     const dn=stOf(t)=='done',dc=t.due&&!dn?(t.due<td?'over':t.due==td?'tod':''):'';
@@ -46,11 +52,14 @@ function vTasks(){
       <div class="g"><div class="tt">${chip(t)}<button class="lnk" data-a="viewtask" data-id="${t.id}">${esc(t.title)}</button>${['backlog','hold'].includes(stOf(t))?`<span class="bk">${SL[stOf(t)]}</span>`:''}${t.billable?'<span class="bl">Billable</span>':''}</div>
       <div class="meta">${p?`<span>${fo?esc(fo.name)+' › ':''}${esc(p.name)}${p.extId?' ('+esc(p.extId)+')':''}</span>`:''}${c?`<span>${esc(c.name)}${s?' / '+esc(s.name):''}</span>`:''}${t.due?`<span class="${dc}">${t.waitUntil&&t.waitUntil>td?'Next':'Due'} ${esc(t.due)}${dc=='over'?' (overdue)':dc=='tod'?' (today)':''}</span>`:''}${recText(t.rec)?`<span>${recText(t.rec)}</span>`:''}</div></div>
       <span class="num meta">${m?dur(m):''}</span><input type="checkbox" class="ck" data-a="done" data-id="${t.id}" ${dn?'checked':''} title="${t.waitUntil&&dn?'Undo (back to this occurrence)':'Mark done'}"></div>`};
-  return clockBar()+`<div class="tm">${tSide()}<div>${heroTimer()}${tToday()}
-    <div class="bar"><button class="pri" data-a="newtask" data-pr="${npr}">+ New task</button>
-    <select data-f="st">${[['active','Active'],['backlog','Backlog'],['hold','On Hold'],['done','Done'],['notdone','Not done'],['all','All statuses']].map(([v,l])=>opt(v,l,F.st==v)).join('')}</select>
-    <select data-f="pri">${opt('','Any priority',!F.pri)+['P1','P2','P3','P4'].map(v=>opt(v,v,F.pri==v)).join('')}</select></div>`+
-    (ts.length?`<div>${ts.map(tile).join('')}</div>`:`<div class="empty">No tasks here. Add one to get started.</div>`)+`</div></div>`;
+  const groups=GL.map((l,i)=>{const g=ts.filter(t=>gk(t)==i);return g.length?`<div class="gh${i==0?' o':''}">${l} · ${g.length}</div>`+g.map(tile).join(''):''}).join('');
+  return clockBar()+`<div class="tm3">${PS?'<div class="sbk" data-a="psheet"></div>':''}${tSide()}
+    <div class="mtop"><button class="scope" data-a="psheet">${esc(scopeName())} ▾</button><button class="pri" data-a="newtask" data-pr="${npr}">+ New task</button></div>
+    <div class="ar-h">${heroTimer()}</div>${tPanel()}
+    <div class="ar-l"><div class="bar"><button class="pri dk" data-a="newtask" data-pr="${npr}">+ New task</button>
+    <select data-f="st" aria-label="Status">${[['active','Active'],['backlog','Backlog'],['hold','On Hold'],['done','Done'],['notdone','Not done'],['all','All statuses']].map(([v,l])=>opt(v,l,F.st==v)).join('')}</select>
+    <select data-f="pri" aria-label="Priority">${opt('','Any priority',!F.pri)+['P1','P2','P3','P4'].map(v=>opt(v,v,F.pri==v)).join('')}</select><span class="meta sp dk">${ts.length} task${ts.length==1?'':'s'}</span></div>`+
+    (ts.length?groups:`<div class="empty">No tasks here. Add one to get started.</div>`)+`</div></div>`;
 }
 
 function tFilt(){
@@ -210,15 +219,16 @@ function vProjects(){
     (!S.projects.length?'<div class="empty">No projects yet. Projects group tasks and carry an external ID for reporting.</div>':'');
 }
 
-let SP='cats';
-const SETP=[['cats','Categories'],['clock','Clock in / out'],['sign','Sign-off text'],['store','Data storage'],['backup','Backup'],['upd','Updates']];
-function vSettings(){
-  const pg={cats:vSetCats,clock:()=>`<h2>Clock in / out</h2><label class="cc"><input type="checkbox" data-ch="anim" ${S.opt&&S.opt.anim===false?'':'checked'}> Play time clock animations</label><div class="meta" style="margin-bottom:8px">Turn off to clock in and out instantly. The end-of-day receipt still appears when you clock out.</div>
-  `,sign:()=>`<h2>Sign-off text</h2><div class="meta" style="margin-bottom:8px">One is picked at random for the bottom of each time receipt.</div>
+function signHTML(){return `<h2>Sign-off text</h2><div class="meta" style="margin-bottom:8px">One is picked at random for the bottom of each time receipt.</div>
   ${signList().map((x,i)=>`<div class="row"><input data-ch="sign" data-id="${i}" value="${esc(x)}"><button class="x" data-a="delsign" data-id="${i}" title="Delete">✕</button></div>`).join('')}
   <div class="row"><input id="newsign" placeholder="New sign-off"><button data-a="addsign" class="pri">Add</button></div>
   <div class="bar"><button data-a="signreset">Restore the default list</button></div>
-  `,store:vStorage,backup:()=>`<h2>Backup</h2><div class="bar"><button data-a="backup">Download backup (JSON)</button>
+  `}
+let SP='cats';
+const SETP=[['cats','Categories'],['clock','Clock in / out'],['store','Data storage'],['backup','Backup'],['upd','Updates']];
+function vSettings(){
+  const pg={cats:vSetCats,clock:()=>`<h2>Clock in / out</h2><label class="cc"><input type="checkbox" data-ch="anim" ${S.opt&&S.opt.anim===false?'':'checked'}> Play time clock animations</label><div class="meta" style="margin-bottom:8px">Turn off to clock in and out instantly. The end-of-day receipt still appears when you clock out.</div>
+  `+signHTML(),store:vStorage,backup:()=>`<h2>Backup</h2><div class="bar"><button data-a="backup">Download backup (JSON)</button>
   <label>Restore: <input type="file" accept=".json" data-ch="restore"></label></div>
   <div class="meta" id="sst"></div><div class="meta">Download a backup now and then.</div>
   `,upd:vUpdates}[SP]||vSetCats;

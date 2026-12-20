@@ -14,7 +14,7 @@ const A={
   editshift(id){shiftForm(id)},
   addshift(){shiftForm('new')},
   edit(id){taskForm(id)}, newtask(id,el){taskForm(null,el.dataset.pr)},
-  fpr(id){F.pr=id;F.fo=''}, fcol(id){CF[id]=!CF[id]}, fhide(){F.hide=!F.hide}, ffo(id){F.fo=id;F.pr=''},
+  psheet(){PS=!PS}, fpr(id){F.pr=id;F.fo='';PS=false}, fcol(id){CF[id]=!CF[id]}, fhide(){F.hide=!F.hide}, ffo(id){F.fo=id;F.pr='';PS=false},
   viewproj(id){PV=id}, backproj(){PV=''}, viewtask(id){TV=id}, backtask(){TV='';FM=false}, focusgo(id){TV=id;FM=true}, focus(){FM=true}, unfocus(){FM=false}, arch(id){const p=proj(id);p.archived=!p.archived}, toggarch(){PA=!PA},
   clrtf(){TF={from:'',to:'',pr:'',cat:'',sub:'',task:'',q:'',bill:''}}, addtime(id){timeForm(id)}, newtime(){timeForm()},
   deltask(id){del('Delete this task and its logged time?',()=>{S.tasks=S.tasks.filter(t=>t.id!=id);S.entries=S.entries.filter(e=>e.taskId!=id);if(TV==id)TV='';if(S.timer&&S.timer.taskId==id)S.timer=null})},
