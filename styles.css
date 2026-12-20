@@ -183,3 +183,6 @@ dialog .acts{flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.cd,.mc,.stp,.lcd,.lt,.rc.print{animation:none}}
 .tg{background:none;border:0;padding:2px 6px 2px 0;font:inherit;color:inherit;cursor:pointer}
 .rn{padding-left:8px;font-size:8px;overflow-wrap:anywhere}
+.upd-old{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:10px;align-items:center;background:#0f766e;color:#fff;padding:8px 12px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}.upd button{border:0;border-radius:6px;padding:4px 10px;cursor:pointer}.upd #updno{background:none;color:#fff}
+.st{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:start}.sn{display:flex;flex-direction:column;gap:2px;position:sticky;top:8px}.sn button{text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;color:inherit;font:inherit}.sn button.on{background:var(--card);font-weight:600;box-shadow:inset 3px 0 0 #0f766e}.sc{min-width:0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;margin-left:4px}
+@media(max-width:680px){.st{grid-template-columns:1fr}.sn{flex-direction:row;overflow-x:auto;position:static}.sn button{white-space:nowrap}}

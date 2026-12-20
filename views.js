@@ -210,22 +210,34 @@ function vProjects(){
     (!S.projects.length?'<div class="empty">No projects yet. Projects group tasks and carry an external ID for reporting.</div>':'');
 }
 
+let SP='cats';
+const SETP=[['cats','Categories'],['clock','Clock in / out'],['sign','Sign-off text'],['store','Data storage'],['backup','Backup'],['upd','Updates']];
 function vSettings(){
-  const o=S.opt||{},shut=o.catShut||{},tg=(a,id,open,label)=>`<button class="tg" data-a="${a}" data-id="${id}" aria-expanded="${open}">${open?'▾':'▸'} ${label}</button>`;
-  return `<h2 style="margin-top:0">${tg('togcats','',!o.catsHide,`Categories (${S.cats.length})`)}</h2>`+(o.catsHide?'':`<div class="meta" style="margin-bottom:8px">Two levels: a category and its subcategories. Renaming applies to existing tasks.</div>`+
-  S.cats.map(c=>`<div class="card"><div class="row">${tg('togcat',c.id,!shut[c.id],'')}<input data-ch="cname" data-id="${c.id}" value="${esc(c.name)}"><button class="x" data-a="delcat" data-id="${c.id}" title="Delete">✕</button></div>
-    <div class="subs"${shut[c.id]?' hidden':''}>${c.subs.map(s=>`<div class="row"><input data-ch="sname" data-id="${c.id}" data-sid="${s.id}" value="${esc(s.name)}"><button class="x" data-a="delsub" data-id="${c.id}" data-sid="${s.id}" title="Delete">✕</button></div>`).join('')}
-    <div class="row"><input id="ns_${c.id}" placeholder="New subcategory"><button data-a="addsub" data-id="${c.id}">Add</button></div></div></div>`).join('')+
-  `<div class="row"><input id="newcat" placeholder="New category"><button data-a="addcat" class="pri">Add category</button></div>`)+
-  `<h2>Clock in / out</h2><label class="cc"><input type="checkbox" data-ch="anim" ${S.opt&&S.opt.anim===false?'':'checked'}> Play time clock animations</label><div class="meta" style="margin-bottom:8px">Turn off to clock in and out instantly. The end-of-day receipt still appears when you clock out.</div>
-  <h2>Sign-off text</h2><div class="meta" style="margin-bottom:8px">One is picked at random for the bottom of each time receipt.</div>
+  const pg={cats:vSetCats,clock:()=>`<h2>Clock in / out</h2><label class="cc"><input type="checkbox" data-ch="anim" ${S.opt&&S.opt.anim===false?'':'checked'}> Play time clock animations</label><div class="meta" style="margin-bottom:8px">Turn off to clock in and out instantly. The end-of-day receipt still appears when you clock out.</div>
+  `,sign:()=>`<h2>Sign-off text</h2><div class="meta" style="margin-bottom:8px">One is picked at random for the bottom of each time receipt.</div>
   ${signList().map((x,i)=>`<div class="row"><input data-ch="sign" data-id="${i}" value="${esc(x)}"><button class="x" data-a="delsign" data-id="${i}" title="Delete">✕</button></div>`).join('')}
   <div class="row"><input id="newsign" placeholder="New sign-off"><button data-a="addsign" class="pri">Add</button></div>
   <div class="bar"><button data-a="signreset">Restore the default list</button></div>
-  ${vStorage()}
-  <h2>Backup</h2><div class="bar"><button data-a="backup">Download backup (JSON)</button>
+  `,store:vStorage,backup:()=>`<h2>Backup</h2><div class="bar"><button data-a="backup">Download backup (JSON)</button>
   <label>Restore: <input type="file" accept=".json" data-ch="restore"></label></div>
-  <div class="meta" id="sst"></div><div class="meta">Download a backup now and then.</div><div class="meta">Docket build ${BUILD}</div>`;
+  <div class="meta" id="sst"></div><div class="meta">Download a backup now and then.</div>
+  `,upd:vUpdates}[SP]||vSetCats;
+  return `<div class="st"><nav class="sn">${SETP.map(([k,l])=>`<button data-a="spage" data-id="${k}" class="${SP==k?'on':''}">${l}${k=='upd'&&UPD.avail?' <span class="dot"></span>':''}</button>`).join('')}</nav><div class="sc">${pg()}</div></div>`;
+}
+function vSetCats(){
+  const o={...(S.opt||{}),catsHide:false},shut=o.catShut||{},tg=(a,id,open,label)=>`<button class="tg" data-a="${a}" data-id="${id}" aria-expanded="${open}">${open?'▾':'▸'} ${label}</button>`;
+  return `<h2 style="margin-top:0">Categories (${S.cats.length})</h2>`+(o.catsHide?'':`<div class="meta" style="margin-bottom:8px">Two levels: a category and its subcategories. Renaming applies to existing tasks.</div>`+
+  S.cats.map(c=>`<div class="card"><div class="row">${tg('togcat',c.id,!shut[c.id],'')}<input data-ch="cname" data-id="${c.id}" value="${esc(c.name)}"><button class="x" data-a="delcat" data-id="${c.id}" title="Delete">✕</button></div>
+    <div class="subs"${shut[c.id]?' hidden':''}>${c.subs.map(s=>`<div class="row"><input data-ch="sname" data-id="${c.id}" data-sid="${s.id}" value="${esc(s.name)}"><button class="x" data-a="delsub" data-id="${c.id}" data-sid="${s.id}" title="Delete">✕</button></div>`).join('')}
+    <div class="row"><input id="ns_${c.id}" placeholder="New subcategory"><button data-a="addsub" data-id="${c.id}">Add</button></div></div></div>`).join('')+
+  `<div class="row"><input id="newcat" placeholder="New category"><button data-a="addcat" class="pri">Add category</button></div>`);
+}
+function vUpdates(){
+  const last=UPD.last?new Date(UPD.last).toLocaleString():'never';
+  return `<h2 style="margin-top:0">Updates</h2>
+  <div class="meta" style="margin-bottom:8px">Docket build ${BUILD}. It checks for a new version about once a day. Last checked: ${esc(last)}.</div>
+  ${UPD.avail?`<div class="card">A new version is available. <button class="pri" data-a="updgo">Reload to update</button></div>`:UPD.msg?`<div class="meta" style="margin-bottom:8px">${esc(UPD.msg)}</div>`:''}
+  <div class="bar"><button data-a="updcheck" ${UPD.busy?'disabled':''}>${UPD.busy?'Checking…':'Check for updates'}</button></div>`;
 }
 
 /* ---------- export ---------- */
