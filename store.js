@@ -1,6 +1,6 @@
 const K='taskmaster.v1';
 let LSOK=null,DBOK=null,DB=null,dbTried=false,dbTimer=null;
-const BUILD='2026-12-20 a';
+const BUILD='2026-12-21 b';
 let S=load(), tab='tasks', F={st:'active',pr:'',pri:'',fo:''}, X={mode:'events',from:'',to:'',pr:'',bytask:false,bill:'',hide:{}}, TF={from:'',to:'',pr:'',cat:'',sub:'',task:'',q:'',bill:''}, PV='', TV='', PA=false, FM=false;
 
 function load(){

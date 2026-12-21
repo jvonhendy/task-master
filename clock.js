@@ -109,17 +109,23 @@ function punch(kind,sid){
 }
 function showReceipt(id){
   const s=S.shifts.find(x=>x.id==id);if(!s)return;
-  const rows=shiftTasks(s),c=shiftMins(s),tm=rows.reduce((a,r)=>a+r.m,0),u=utilOf(c,tm),fill=Math.round(u/5);
-  const L=(a,b)=>`<div class="rl"><span>${a}</span><span>${b}</span></div>`;
-  const st=shiftStats(s,rows),names=l=>l.map(x=>`<div class="rn">- ${esc(x)}</div>`).join('');
+  /* day summary: every closed shift that started on this calendar date */
+  const day=ymd(new Date(s.start)),sh=S.shifts.filter(x=>ymd(new Date(x.start))==day).sort((x,y)=>+new Date(x.start)-+new Date(y.start));
+  const merged={},st={done:[],added:[]};
+  sh.forEach(x=>{const r=shiftTasks(x),q=shiftStats(x,r);r.forEach(y=>{const k=y.t?y.t.id:'?'+Math.random();(merged[k]=merged[k]||{t:y.t,m:0}).m+=y.m});st.done.push(...q.done)});
+  st.added=S.tasks.filter(t=>t.created==day).map(t=>t.title); /* everything created on the date, in or out of a shift */
+  const rows=Object.values(merged).sort((x,y)=>y.m-x.m),c=sh.reduce((n,x)=>n+shiftMins(x),0),tm=rows.reduce((a,r)=>a+r.m,0),u=utilOf(c,tm),fill=Math.round(u/5);
+  const gaps=sh.slice(1).map((x,i)=>Math.max(0,(+new Date(x.start)-+new Date(sh[i].end))/6e4)),brk=gaps.reduce((n,g)=>n+g,0);
+  const L=(a,b)=>`<div class="rl"><span>${a}</span><span>${b}</span></div>`,names=l=>l.map(x=>`<div class="rn">- ${esc(x)}</div>`).join('');
+  const punches=sh.map((x,i)=>(i?L('BREAK',dur(gaps[i-1])):'')+L('IN '+hm(x.start),'OUT '+hm(x.end))).join('');
   const so=signList(),sign=so.length?so[Math.floor(Math.random()*so.length)]:'';
   const o=ovShow(`<div class="rcw"><div class="rcs"></div><div class="rc${animOn()?' print':''}">
-    <div class="rch">* DOCKET *<br>TIME RECEIPT</div><div class="rcd">${ymd(new Date(s.start))}</div><hr>
-    ${L('CLOCK IN',hm(s.start))+L('CLOCK OUT',hm(s.end))}<hr>
-    ${L('COMPLETED',st.done.length)+names(st.done)+L('WORKED',st.worked)+L('ADDED',st.added.length)+names(st.added)}<hr>
+    <div class="rch">* DOCKET *<br>DAILY SUMMARY</div><div class="rcd">${day}</div><hr>
+    ${punches}<hr>
+    ${L('COMPLETED',st.done.length)+names(st.done)+L('WORKED',rows.filter(r=>r.t).length)+L('ADDED',st.added.length)+names(st.added)}<hr>
     <div class="rcd">TASKS WORKED</div>
     ${rows.length?rows.map(r=>L(esc(r.t?r.t.title:'(deleted task)'),dur(r.m))).join(''):'<div class="rcd">NO TASKS TIMED</div>'}<hr>
-    ${L('TASK TIME',dur(tm))+L('CLOCKED IN',dur(c))+L('UNTRACKED',dur(Math.max(0,c-tm)))}<hr>
+    ${L('TASK TIME',dur(tm))+L('CLOCKED IN',dur(c))+L('UNTRACKED',dur(Math.max(0,c-tm)))+(sh.length>1?L('BREAKS',dur(brk)):'')}<hr>
     <div class="rl big"><span>UTILIZATION</span><span>${u}%</span></div>
     <div class="rcb">${Array.from({length:20},(_,i)=>`<i${i<fill?' class="f"':''}></i>`).join('')}</div>${sign?`<hr>
     <div class="rcd">${esc(sign)}</div>`:''}</div><button class="pri" id="rcx">Close</button></div>`);
